@@ -131,8 +131,8 @@ function sizeBar(id,max,value,fn){
  slider.setAttribute('aria-label',({fw:'Width',fd:'Depth',fh:'Height',fMW:'Wall item width',fMH:'Wall item height'})[id]+' slider in cm')
  num.insertAdjacentElement('afterend',slider)
  let editing=false
- slider.oninput=()=>{if(!editing){before();editing=true}fn(+slider.value);draw();$('undo').disabled=false;$('redo').disabled=true}
- slider.onchange=slider.onblur=()=>{if(editing){editing=false;store()}}
+ slider.oninput=()=>{if(!editing){before();editing=true}fn(+slider.value);if(elevation)draw();else previewPlan();$('undo').disabled=false;$('redo').disabled=true}
+ slider.onchange=slider.onblur=()=>{if(editing){editing=false;if(!view3){sync();draw()}store()}}
 }
 function wallBounds(){
  let f=selectedWall()
@@ -225,7 +225,10 @@ function sync(){let o=cur();if(!o)return;
  $('stature').value=o.h;$('heightValue').textContent=fmt(o.h)+' cm'
  $('shorter').disabled=o.h<=160;$('taller').disabled=o.h>=180
  }
- for(let k of ['w','d','h','x','y','a','z']){$('f'+k).value=fmt(o[k]);if($('f'+k+'Slide'))$('f'+k+'Slide').value=o[k]}updateStatus()}
+ for(let k of ['w','d','h','x','y','a','z']){
+ let field=$('f'+k),v=fmt(o[k]);if(+field.value!==v||field.value==='')field.value=v
+ let bar=$('f'+k+'Slide');if(bar&&+bar.value!==Math.round(v))bar.value=v
+ }updateStatus()}
 function beneath(o){
  return list.filter(p=>p!==o&&p.z<=o.z+.01).filter(p=>{let [x,y]=local(p,o.x,o.y);return Math.abs(x)<=p.w/2&&Math.abs(y)<=p.d/2}).sort((a,b)=>b.z+b.h-a.z-a.h)[0]
 }
@@ -248,8 +251,8 @@ function personControls(o){
  for(let [id,delta] of [['shorter',-1],['taller',1]]){
  $(id).onclick=()=>{before();proportion(o,o.h+delta);sync();draw();store();$('undo').disabled=false;$('redo').disabled=true}}
  slider.oninput=()=>{if(!editing){before();editing=true}
- proportion(o,+slider.value);sync();draw();$('undo').disabled=false;$('redo').disabled=true}
- slider.onchange=slider.onblur=()=>{if(editing){editing=false;store()}}
+ proportion(o,+slider.value);previewPlan();$('undo').disabled=false;$('redo').disabled=true}
+ slider.onchange=slider.onblur=()=>{if(editing){editing=false;if(!view3){sync();draw()}store()}}
 }
 function update(){
  if(elevation)wallControls()
@@ -258,7 +261,7 @@ function update(){
  for(let p of list){
  let el=document.createElement('button');el.className=p===o?'sel':'';let d=document.createElement('i');d.className='dot';d.style.background=color(p);el.append(d,document.createTextNode(p.name));el.onclick=()=>{sel=p.id;update();$('ins').scrollIntoView({block:'nearest'})};$('items').append(el)}
  $('ins').innerHTML=o?'<h4>SELECTED OBJECT</h4><div class=row><input id=name maxlength=60 aria-label="Object name"><input id=color type=color aria-label="Object color"></div>'+(o.key==='Person'?'<div class=statureBox><div class=row><strong class=grow>Person height</strong><output id=heightValue for=stature></output></div><div class=row><button id=shorter aria-label="Decrease height by 1 cm">−</button><input id=stature aria-label="Person height in centimetres" type=range min=160 max=180 step=1><button id=taller aria-label="Increase height by 1 cm">+</button></div><div class=heightTicks><span>160</span><span>170</span><span>180</span></div></div>':'')+fields([['w','Width'],['d','Depth'],['h','Height']])+fields([['x','X center'],['y','Y center'],['z','Base Z']])+'<div class=row><label>Angle °<input type=number step=any id=fa></label><button id=rotate style="margin-top:19px">↺ 90°</button><button id=copy style="margin-top:19px">Duplicate</button></div><div style="margin-top:14px"><label>Place on top<select class=wide id=surface style="margin-top:5px"><option disabled selected value="">Choose any object…</option></select></label><div class=row style="margin:8px 0"><button class=grow id=settle>Set down here</button><button id=floor>To floor</button></div><div class=sub>Drag freely. Press T to rest on the object below, or set Base Z in cm.</div></div><div id=status></div><button id=del style="color:#aa413a;margin-top:13px" class=wide>Remove object</button>':'<h3>Select an object</h3><p class=sub>Click furniture to edit it, or add a cube to try a new footprint. X and Y are measured from the room center.</p>'
- if(o){if(o.key==='Person')personControls(o);else for(let k of ['w','d','h'])sizeBar('f'+k,Math.max(o[k],k==='h'?H:k==='w'?W:D),o[k],v=>{o[k]=v;sync()});surfaces(o);sync();if(o.key==='Person')$('fh').title='Height in cm · scales the entire figure';$('name').value=o.name;$('color').value=color(o)
+ if(o){if(o.key==='Person')personControls(o);else for(let k of ['w','d','h'])sizeBar('f'+k,Math.max(o[k],k==='h'?H:k==='w'?W:D),o[k],v=>{o[k]=v});surfaces(o);sync();if(o.key==='Person')$('fh').title='Height in cm · scales the entire figure';$('name').value=o.name;$('color').value=color(o)
  for(let k of ['w','d','h','x','y','a','z'])$('f'+k).onchange=e=>{let v=e.target.valueAsNumber;if(!Number.isFinite(v)||Math.abs(v)>5000||('wdh'.includes(k)&&v<=0)||k==='z'&&v<0)return sync();before();if(o.key==="Person"&&"wdh".includes(k))proportion(o,v*170/personRef[k]);else o[k]=v;sync();draw();store();$('undo').disabled=false;$('redo').disabled=true}
  $('name').onchange=e=>change(()=>o.name=e.target.value.trim()||o.key);$('color').onchange=e=>change(()=>o.color=e.target.value)
  $('rotate').onclick=()=>change(()=>o.a=(o.a+90)%360);$('copy').onclick=()=>add(o);$('del').onclick=()=>change(()=>{list=list.filter(p=>p!==o);sel=null})}
@@ -274,13 +277,26 @@ function add(src,human=false){if(elevation)toggle(false);change(()=>{let id=Math
  if(!found){o.x=x+10;o.y=y+10}
  sel=o.id=id;list.push(o)});$('ins').scrollIntoView({block:'nearest'})}
 $('add').onclick=()=>add();$('reset').onclick=()=>{if(confirm('Restore original furniture and wall positions and remove added objects?'))change(()=>{restore(clone(original));sel=0})}
-function resize(){let a=$('area');ww=a.clientWidth;hh=a.clientHeight;let r=Math.min(devicePixelRatio,2);$('plan').width=ww*r;$('plan').height=hh*r;ctx.setTransform(r,0,0,r,0,0);draw()}
+let pixelRatio,planFrame=0,backdrop=null
+function previewPlan(){
+ if(view3||!window.requestAnimationFrame){sync();draw();return}
+ if(!planFrame)planFrame=requestAnimationFrame(()=>{planFrame=0;sync();draw(true)})
+}
+function resize(){let a=$('area'),r=Math.min(devicePixelRatio,2);if(ww===a.clientWidth&&hh===a.clientHeight&&r===pixelRatio)return
+ ww=a.clientWidth;hh=a.clientHeight;pixelRatio=r;$('plan').width=ww*r;$('plan').height=hh*r;ctx.setTransform(r,0,0,r,0,0);draw()}
 function rect(x,y,w,h,r,c,l){let g=ctx;g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,r);if(c){g.fillStyle=c;g.fill()}if(l){g.strokeStyle=l;g.lineWidth=1/S;g.stroke()}}
 function text(t,x,y,size=12,c='#51647a'){let g=ctx;g.fillStyle=c;g.font='550 '+size+'px -apple-system, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y)}
-function draw(){
- S=Math.min((ww-88)/W,(hh-98)/D)*Z;cx=ww/2+pan[0]+9;cy=hh/2+pan[1];$('zoom').textContent=Math.round(Z*100)+'%'
- if(view3){three();frame();return}frame()
+function draw(preview=false){
+ if(preview!==true){
+ if(planFrame){cancelAnimationFrame(planFrame);planFrame=0;sync()}
+ backdrop=null
+ }
+ S=Math.min((ww-88)/W,(hh-98)/D)*Z;cx=ww/2+pan[0]+9;cy=hh/2+pan[1];if(!preview)$('zoom').textContent=Math.round(Z*100)+'%'
+ if(view3){three();frame();return}if(!preview)frame()
  let g=ctx;g.clearRect(0,0,ww,hh);g.save();g.translate(cx,cy);g.scale(S,S)
+ if(preview&&backdrop){
+ g.save();g.resetTransform();g.drawImage(backdrop,0,0);g.restore()
+ }else{
  g.shadowBlur=23;g.shadowColor='#18365724';rect(0,0,W+14,D+14,3,'#3b4e62');g.shadowBlur=0;rect(0,0,W,D,0,'#fff')
  for(let i=-250;i<=250;i+=50){rect(i,0,.75/S,D,0,'#e6ebef');if(Math.abs(i)<D/2)rect(0,i,W,.75/S,0,'#e6ebef')}
  rect(103,D/2+3,91.5,9,0,'#ed9353');fixtures.forEach(f=>{if(f.key==='Door')return
@@ -291,9 +307,15 @@ function draw(){
  if(len===D)g.rotate(-Math.PI/2)
  let a=len*S/2,b=len===D?38:70;g.strokeStyle='#8fa1b7';g.beginPath();for(let i of [-1,1]){g.moveTo(i*a,y-4);g.lineTo(i*a,y+4);g.moveTo(i*a,y);g.lineTo(i*b,y)}g.stroke();text(label,0,y,11)}
  g.restore()
+ if(preview){
+ let canvas=$('plan');backdrop=document.createElement('canvas')
+ backdrop.width=canvas.width;backdrop.height=canvas.height
+ backdrop.getContext('2d').drawImage(canvas,0,0)
+ }
+ }
  for(let o of [...list].sort((a,b)=>a.z-b.z)){
  let {w,d,key:k}=o,c=color(o);g.save();g.translate(o.x,-o.y);g.rotate(-o.a*rad)
- g.shadowColor='#24385126';g.shadowBlur=5;g.shadowOffsetY=2
+ g.shadowColor='#24385126';g.shadowBlur=preview?0:5;g.shadowOffsetY=2
  if(k==='Person'){g.scale(w/56,d/30);g.shadowBlur=0;g.shadowOffsetY=0
  for(let i of [-1,1]){rect(i*11,2,11,26,5,'#e4e9ee','#697991');rect(i*24,3,6,12,3,'#c78c69')}
  rect(0,-3,55,17,8,c);rect(0,-2,18,20,9,'#c78c69');rect(0,-4,17,17,8,'#302638')}
@@ -421,7 +443,7 @@ area.onpointerdown=e=>{
  if(item&&!e.shiftKey&&e.button===0){chosen=item.key;wallControls();if(!elevation){sel=null;update();msg(item.key+' · '+item.side+' wall')}else draw();mode=edge?'wallSize':'mount';o=item}
  else if(elevation||e.button!==0||e.shiftKey)mode='pan'
  else if(!o)mode=view3?'orbit':'pan'
- if(mode==='move'||mode==='resize'){sel=o.id;update();area.focus?.()}else if(!view3&&!e.shiftKey&&e.button===0){sel=null;update()}
+ if(mode==='move'||mode==='resize'){if(sel!==o.id){sel=o.id;update()}area.focus?.({preventScroll:true})}else if(!view3&&!e.shiftKey&&e.button===0){sel=null;update()}
  area.setPointerCapture(e.pointerId);drag={mode,x,y,o,edge,anchor,old:o&&{...o},px:e.clientX,py:e.clientY,pan:[...pan],yaw,tilt,id:e.pointerId}
 }
 function snap(v){let n=+$('snap').value;return n?Math.round(v/n)*n:fmt(v)}
@@ -441,13 +463,21 @@ area.onpointermove=e=>{
  }else if(d.mode==='pan')pan=[d.pan[0]+dx,d.pan[1]+dy]
  else if(d.mode==='orbit'){yaw=d.yaw-dx*.008;tilt=Math.max(.16,Math.min(1.56,d.tilt+dy*.008))}
  else{if(!d.changed){if(Math.hypot(dx,dy)<3)return;before();d.changed=true}
- let [x,y]=point(e,d.anchor?.z||0),o=d.o;if(!Number.isFinite(x)||!Number.isFinite(y))return
- if(d.mode==='resize'){let [u,v]=local(o,x,y);if(o.key==="Person")proportion(o,Math.max(1,snap(170*Math.max(Math.abs(2*u)/56,Math.abs(2*v)/30))));else{o.w=Math.max(1,snap(Math.abs(2*u)));o.d=Math.max(1,snap(Math.abs(2*v)))}}
+ let [x,y]=view3?point(e,d.anchor?.z||0):[d.x+dx/S,d.y-dy/S],o=d.o;if(!Number.isFinite(x)||!Number.isFinite(y))return
+ if(d.mode==='resize'){
+ let [u,v]=local(d.old,d.x,d.y),[p,q]=local(d.old,x,y)
+ let w=Math.max(1,d.old.w+2*Math.sign(u)*(p-u)),h=Math.max(1,d.old.d+2*Math.sign(v)*(q-v))
+ if(o.key==='Person')proportion(o,snap(170*Math.max(w/56,h/30)))
+ else{o.w=Math.max(1,snap(w));o.d=Math.max(1,snap(h))}
+ }
  else{o.x=snap(d.old.x+x-d.x);o.y=snap(d.old.y+y-d.y)}
+ if(!view3)return previewPlan()
  sync()}
  draw()
 }
-area.onlostpointercapture=area.onpointercancel=area.onpointerup=e=>{if(drag?.changed){if(drag.mode==='move'&&e.altKey&&e.type==='pointerup')drop(drag.o,beneath(drag.o));store();update()}drag=null}
+area.onlostpointercapture=area.onpointercancel=area.onpointerup=e=>{if(drag?.changed){
+ if(!view3&&e?.type==='pointerup'&&e.pointerId===drag.id&&Number.isFinite(e.clientX)&&Number.isFinite(e.clientY))area.onpointermove(e)
+ if(drag.mode==='move'&&e.altKey&&e.type==='pointerup')drop(drag.o,beneath(drag.o));store();update()}drag=null}
 window.onkeydown=e=>{
  if(panel.open===true||['INPUT','SELECT'].includes(e.target.tagName)||drag)return
  let k=e.key.toLowerCase(),o=cur()
