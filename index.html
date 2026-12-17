@@ -4,15 +4,17 @@
 @media(max-width:800px){.tools{gap:0}.tools select{padding:6px 2px}.tools button{font-size:12px}header{padding:0 9px;gap:3px;min-height:54px}header button{padding:8px}.desktop{display:none}.compact{display:block}main{flex-direction:column}aside{width:100%;height:40%;border-top:1px solid var(--line)}section{padding:12px 16px}.tools{top:6px}.tools button{padding:7px}#area{inset:46px 0 33px}footer{bottom:4px;left:9px;right:9px}footer button{padding:5px}.tools{white-space:nowrap}b{font-size:15px}}
 dialog{border:1px solid var(--line);border-radius:16px;width:min(460px,94vw);padding:22px;max-height:82dvh;box-shadow:0 20px 80px #14234730;color:inherit}dialog::backdrop{background:#17294a55}.slotRow{border-top:1px solid var(--line);padding:16px 0;overflow-wrap:anywhere}.slotRow button:last-child,#removePoster{color:#ac4036}.slotRow strong{display:block;margin-bottom:5px}
 @media(max-width:600px){header b,header svg:not(button svg){display:none}header{flex-wrap:wrap;justify-content:center}header .grow{display:none}header button{font-size:12px;padding:7px 6px}header button.bare{padding:4px}}
+#quickbar{position:sticky;top:0;z-index:2;background:white;padding:12px 16px 10px}#quickbar strong{font-size:13px;flex:1}#quickbar button{width:43px;padding:7px 3px}#quickbar .empty{border-style:dashed;color:#617087}#quickbar .filled{background:#ebefff;color:#294cbe}#quickHint{margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:800px){#quickbar{padding:6px 16px}#quickHint{display:none}#quickbar+section{display:none}.tools{max-width:99%;gap:0}.tools button,.tools select{padding:6px 4px;font-size:11px}.tools select{max-width:75px}.tools span{display:none}#tip{font-size:10px}#quickbar .row{max-width:410px;margin:auto}}
 </style>
 <header><svg width="32" height="34" viewBox="0 0 32 34"><path fill="#365de5" d="M16 0 31 8 16 16 1 8Z"/><path fill="#183686" d="M1 10 15 18V34L1 26Z"/><path fill="#7a98fe" d="M31 10 17 18V34L31 26Z"/><path fill="white" d="M9 8 16 4 23 8 16 12Z"/></svg><b>POSCAT</b><span class=desktop style="color:#a1acbb;margin:0 5px">/</span><span class=desktop>Room planner</span><div class=grow></div><small id=saved class=desktop></small><button class=bare id=undo title="Undo (⌘Z)" aria-label=Undo></button><button class=bare id=redo title="Redo (⌘⇧Z)" aria-label=Redo></button><button id=slots>Save / Load</button><button id=load title="Import layout JSON">Open</button><input hidden style="display:none" type=file id=file accept=".json"><button id=save>Export ▾</button><button id=add class=primary>＋ Cube</button></header>
 <dialog id=slotPanel aria-labelledby=slotsHeading><div class=row><b class=grow id=slotsHeading>Saved layouts</b><button id=dismiss>Close</button></div>
 <div class=row style="margin:16px 0 8px"><input class=grow id=slotName maxlength=60 aria-label="Slot name" placeholder="Layout name" style="margin:0"><button class=primary id=makeSlot>Save new</button></div><p id=slotNote class=sub></p><div id=slotList></div></dialog>
 <div hidden id=saveMenu><button id=json>Layout file (.json)</button><button id=py>Blender script (.py)</button><button id=png>View image (.png)</button></div>
 <main><article><div id=area tabindex="-1" style="outline:none"><canvas id=plan tabindex=0></canvas><canvas hidden id=space tabindex=0></canvas></div>
-<div class=tools><button id=flat class=active>Plan</button><button id=solid>3D</button><select id=walls aria-label="Wall elevations"><option value="">Walls</option><option>POSCAT</option><option>East</option><option>Entry</option><option>West</option></select><span style="height:20px;border-left:1px solid #dce2e9;margin:0 5px"></span><select id=snap aria-label="Snap distance"><option value=0 selected>Snap off</option><option value=1>Snap 1 cm</option><option value=5>Snap 5 cm</option><option value=10>Snap 10 cm</option><option value=50>Snap 50 cm</option></select><button id=fit title="Fit room" aria-label="Fit room"></button></div>
+<div class=tools><button id=flat class=active>Plan</button><button id=solid title="Orthographic 3D">3D</button><button id=persp>Perspective</button><select id=walls aria-label="Wall elevations"><option value="">Walls</option><option>POSCAT</option><option>East</option><option>Entry</option><option>West</option></select><span style="height:20px;border-left:1px solid #dce2e9;margin:0 5px"></span><select id=snap aria-label="Snap distance"><option value=0 selected>Snap off</option><option value=1>Snap 1 cm</option><option value=5>Snap 5 cm</option><option value=10>Snap 10 cm</option><option value=50>Snap 50 cm</option></select><button id=fit title="Fit room" aria-label="Fit room"></button></div>
 <footer><span id=tip>Drag freely · Option-drag to stack · R to rotate</span><div class=row><button id=minus aria-label="Zoom out">−</button><span id=zoom>100%</span><button id=plus aria-label="Zoom in">+</button></div></footer><div id=toast></div></article>
-<aside><section><h4>ROOM &nbsp; / &nbsp; CM</h4><div class=row><b>518.8 × 418.5</b><span class=grow></span><small>21.7 m²</small></div><div class=sub style="margin-top:6px">Photo estimate · 50 cm grid</div></section>
+<aside><section id=quickbar><div class=row><strong>Compare</strong><button id=quick0>1</button><button id=quick1>2</button><button id=quick2>3</button><button id=quick3>4</button></div><div id=quickHint class=sub></div></section><section><h4>ROOM &nbsp; / &nbsp; CM</h4><div class=row><b>518.8 × 418.5</b><span class=grow></span><small>21.7 m²</small></div><div class=sub style="margin-top:6px">Photo estimate · 50 cm grid</div></section>
 <section hidden id=wallinfo></section><section id=ins></section><section><div class=row><h3>Objects <small id=count></small></h3><div class=grow></div><button class=bare id=reset>Reset layout</button></div><div id=items></div></section></aside></main>
 <script>/*The MIT License
 
@@ -155,7 +157,7 @@ function mountUI(e){
 }
 
 try{let a=JSON.parse(localStorage.getItem(key));if(a){restore(a);sel=list[0]?.id}}catch{}
-function store(){try{localStorage.setItem(key,JSON.stringify(state()));$('saved').textContent='Saved locally'}catch{$('saved').textContent='Export to save'}}
+function store(){activeQuick=null;paintQuick();try{localStorage.setItem(key,JSON.stringify(state()));$('saved').textContent='Saved locally'}catch{$('saved').textContent='Export to save'}}
 function before(){historyBack.push(clone(state()));if(historyBack.length>80)historyBack.shift();forward=[]}
 function change(fn){before();fn();update();store()}
 function recover(a,b){if(!a.length)return;b.push(clone(state()));restore(a.pop());if(!cur())sel=list[0]?.id;update();store()}
@@ -254,11 +256,12 @@ function wallControls(){
  for(let f of fixtures.filter(f=>f.side===elevation)){
  let r=document.createElement('div');r.style='margin-top:9px;font-size:13px';r.textContent=f.key;let a=document.createElement('small');a.style='display:block;margin-top:3px';a.textContent=Math.round(Math.max(f.w,f.d))+' × '+Math.round(f.h)+' · '+Math.round(f.z)+' above floor';r.append(a);e.append(r)}
 }
+let perspective=false,orthoCam,perspCam,grabHit=null,activeMount=null
 function three(){
  let T=THREE
  if(!renderer){
  try{renderer=new T.WebGLRenderer({canvas:$('space'),antialias:true,preserveDrawingBuffer:true})}catch{msg('3D needs WebGL. Plan editing is available.');return toggle(false)}
- renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0xf3f6fa);scene=new T.Scene();cam=new T.OrthographicCamera(-1,1,1,-1,1,5000);cam.up.set(0,0,1);ray=new T.Raycaster()
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0xf3f6fa);scene=new T.Scene();perspCam=new T.PerspectiveCamera(48,1,.5,5000);perspCam.up.set(0,0,1);cam=orthoCam=new T.OrthographicCamera(-1,1,1,-1,1,5000);cam.up.set(0,0,1);ray=new T.Raycaster()
  scene.add(new T.AmbientLight(0xffffff,.65));let sun=new T.DirectionalLight(0xfff8ef,.67);sun.position.set(-300,-450,900);scene.add(sun)
  cube=new T.BoxGeometry();edges=new T.EdgesGeometry(cube)
  function box(x,y,z,w,d,h,c){let m=new T.Mesh(cube,new T.MeshLambertMaterial({color:c}));m.position.set(x,y,z);m.scale.set(w,d,h);scene.add(m)}
@@ -280,9 +283,15 @@ function three(){
  }
  objects=new T.Group();scene.add(objects);mats.edge=new T.LineBasicMaterial({color:0x214ce9,transparent:true,opacity:.95,depthTest:false})
  }
- renderer.setSize(ww,hh,false)
+ if(!ww||!hh)return
+ cam=perspective?perspCam:orthoCam;renderer.setSize(ww,hh,false)
  let k=(elevation?Math.min((ww-48)/(normals[elevation][0]?D:W),(hh-48)/H):Math.min(ww/770,hh/700))*Z;Object.assign(cam,{left:(-ww/2-pan[0])/k,right:(ww/2-pan[0])/k,top:(hh/2+pan[1])/k,bottom:(-hh/2+pan[1])/k})
  cam.position.set(1500*Math.cos(tilt)*Math.sin(yaw),-1500*Math.cos(tilt)*Math.cos(yaw),1500*Math.sin(tilt)+55);cam.lookAt(0,0,55)
+ if(perspective){
+ let dist=935,aspect=ww/hh
+ cam.position.set(dist*Math.cos(tilt)*Math.sin(yaw),-dist*Math.cos(tilt)*Math.cos(yaw),dist*Math.sin(tilt)+90)
+ cam.lookAt(0,0,90);cam.zoom=Z*Math.min(1,aspect);cam.setViewOffset(ww,hh,-pan[0],-pan[1],ww,hh)
+ }
  if(elevation){let [u,v]=normals[elevation];cam.position.set(-1500*u,-1500*v,H/2);cam.lookAt(0,0,H/2)}
  for(let group of wallGroup.children){let [u,v]=normals[group.name];group.visible=elevation?group.name===elevation:u*cam.position.x+v*cam.position.y<-.01}
  wallScale=k
@@ -298,11 +307,11 @@ function three(){
  }
  let node=mountNodes[f.key],target=wallGroup.children.find(g=>g.name===f.side)
  if(node.parent!==target)target.add(node)
- node.visible=true
+ node.visible=true;node.userData.mountKey=f.key
  let ratio=span(f)/span(b)
  node.scale.set(normal[b.side][0]?1:ratio,normal[b.side][0]?ratio:1,f.h/b.h)
  if(isPoster(f))node.children[1].material.color.set(f.tint||'#'+pal[Object.keys(geo[b.key][1])[0]])
- node.position.set(f.x,f.y,f.z);node.rotation.z=f.angle||0;node.userData.mark.visible=elevation===f.side&&chosen===f.key
+ node.position.set(f.x,f.y,f.z);node.rotation.z=f.angle||0;node.userData.mark.visible=elevation?elevation===f.side&&chosen===f.key:activeMount===f.key
  }
  objects.visible=!elevation||!ghost;cam.updateProjectionMatrix()
  objects.clear()
@@ -320,8 +329,8 @@ function three(){
  renderer.render(scene,cam)
 }
 $('walls').onchange=()=>toggle(!!$('walls').value,$('walls').value)
-function toggle(on,wall=''){elevation=wall;$('walls').value=wall;wallControls();$('ins').hidden=!!wall;$('items').parentElement.hidden=!!wall;$('snap').hidden=!!wall;view3=on;$('space').hidden=!on;$('plan').hidden=on;$('flat').classList.toggle('active',!on);$('solid').classList.toggle('active',on&&!wall);$('tip').textContent=wall?'Drag wall items · Shift-drag to pan':on?'Drag to orbit · Option-drag objects to stack':'Drag freely · Option-drag to stack · R to rotate';pan=[0,0];Z=1;draw()}
-$('flat').onclick=()=>toggle(false);$('solid').onclick=()=>toggle(true)
+function toggle(on,wall='',persp=false){let keep=view3&&on&&!wall&&!elevation;activeMount=null;perspective=persp;$('persp').classList.toggle('active',persp);elevation=wall;$('walls').value=wall;wallControls();$('ins').hidden=!!wall;$('items').parentElement.hidden=!!wall;$('snap').hidden=!!wall;view3=on;$('space').hidden=!on;$('plan').hidden=on;$('flat').classList.toggle('active',!on);$('solid').classList.toggle('active',on&&!wall&&!persp);$('tip').textContent=wall?'Drag wall items · Shift-drag to pan':on?'Drag furniture or wall items · Shift-drag to pan':'Drag freely · Option-drag to stack · R to rotate';if(!keep){pan=[0,0];Z=1}draw()}
+$('flat').onclick=()=>toggle(false);$('solid').onclick=()=>toggle(true);$('persp').onclick=()=>toggle(true,'',true)
 $('fit').onclick=()=>{pan=[0,0];Z=1;yaw=.42;tilt=.85;draw()}
 function zoom(n){Z=Math.min(6,Math.max(.45,Z*n));draw()}
 $('plus').onclick=()=>zoom(1.18);$('minus').onclick=()=>zoom(1/1.18)
@@ -329,20 +338,24 @@ let area=$('area')
 area.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015))};area.oncontextmenu=e=>e.preventDefault()
 function point(e,z=0){let r=area.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top
  if(!view3)return [(x-cx)/S,(cy-y)/S]
- ray.setFromCamera({x:x/ww*2-1,y:1-y/hh*2},cam);let v=ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),-z),new THREE.Vector3());return [v.x,v.y]}
+ ray.setFromCamera({x:x/ww*2-1,y:1-y/hh*2},cam);let v=ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),-z),new THREE.Vector3());return v?[v.x,v.y]:[NaN,NaN]}
 function local(o,x,y){let a=o.a*rad,u=x-o.x,v=y-o.y;return [u*Math.cos(a)+v*Math.sin(a),v*Math.cos(a)-u*Math.sin(a)]}
-function hit(x,y){if(view3){let h=ray.intersectObjects(objects.children,true).find(h=>h.object.isMesh);return list.find(o=>o.id===h?.object.userData.id)}
+function hit(x,y){if(view3){let nodes=Object.values(mountNodes).filter(g=>g.userData.mountKey&&g.visible&&g.parent.visible)
+ grabHit=ray.intersectObjects([...objects.children,...nodes],true).find(h=>h.object.isMesh)
+ return list.find(o=>o.id===grabHit?.object.userData.id)||fixtures.find(f=>f.key===grabHit?.object.parent.userData.mountKey)}
 return [...list].sort((a,b)=>a.z-b.z).reverse().find(o=>{let [u,v]=local(o,x,y);return Math.abs(u)<=o.w/2&&Math.abs(v)<=o.d/2})}
 area.onpointerdown=e=>{
  if(drag)return
  let [x,y]=elevation?[0,0]:point(e),o=elevation?null:hit(x,y),mode='move',s=cur()
  if(!view3&&s){let [u,v]=local(s,x,y);if(Math.abs(Math.abs(u)-s.w/2)*S<7&&Math.abs(Math.abs(v)-s.d/2)*S<7){o=s;mode='resize'}}
- let item=elevation&&wallHit(e)
- if(item&&!e.shiftKey&&e.button===0){chosen=item.key;wallControls();draw();mode='mount';o=item}
+ let item=elevation?wallHit(e):view3&&o?.side?o:null,anchor=view3&&grabHit?.point.clone()
+ if(view3&&!elevation){activeMount=item?.key||null;if(anchor){x=anchor.x;y=anchor.y}}
+ 
+ if(item&&!e.shiftKey&&e.button===0){chosen=item.key;wallControls();if(!elevation){sel=null;update();msg(item.key+' · '+item.side+' wall')}else draw();mode='mount';o=item}
  else if(elevation||e.button!==0||e.shiftKey)mode='pan'
  else if(!o)mode=view3?'orbit':'pan'
  if(mode==='move'||mode==='resize'){sel=o.id;update();area.focus?.()}else if(!view3&&!e.shiftKey&&e.button===0){sel=null;update()}
- area.setPointerCapture(e.pointerId);drag={mode,x,y,o,old:o&&{...o},px:e.clientX,py:e.clientY,pan:[...pan],yaw,tilt,id:e.pointerId}
+ area.setPointerCapture(e.pointerId);drag={mode,x,y,o,anchor,old:o&&{...o},px:e.clientX,py:e.clientY,pan:[...pan],yaw,tilt,id:e.pointerId}
 }
 function snap(v){let n=+$('snap').value;return n?Math.round(v/n)*n:fmt(v)}
 area.onpointermove=e=>{
@@ -350,11 +363,17 @@ area.onpointermove=e=>{
  let dx=e.clientX-d.px,dy=e.clientY-d.py
  if(d.mode==='mount'){
  if(!d.changed){if(Math.hypot(dx,dy)<2)return;before();d.changed=true}
- mount(d.o,d.old.side,fmt(leftGap(d.old)+dx/wallScale),fmt(d.old.z-dy/wallScale));mountInfo()
+ if(elevation){mount(d.o,d.old.side,fmt(leftGap(d.old)+dx/wallScale),fmt(d.old.z-dy/wallScale));mountInfo()}
+ else{
+ point(e);let [u,v]=normal[d.old.side],a=d.anchor
+ let hit3=ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(u,v,0),-u*a.x-v*a.y),new THREE.Vector3())
+ if(!hit3)return
+ mount(d.o,d.old.side,fmt(leftGap(d.old)+v*(hit3.x-a.x)-u*(hit3.y-a.y)),fmt(d.old.z+hit3.z-a.z))
+ }
  }else if(d.mode==='pan')pan=[d.pan[0]+dx,d.pan[1]+dy]
  else if(d.mode==='orbit'){yaw=d.yaw-dx*.008;tilt=Math.max(.16,Math.min(1.56,d.tilt+dy*.008))}
  else{if(!d.changed){if(Math.hypot(dx,dy)<3)return;before();d.changed=true}
- let [x,y]=point(e),o=d.o
+ let [x,y]=point(e,d.anchor?.z||0),o=d.o;if(!Number.isFinite(x)||!Number.isFinite(y))return
  if(d.mode==='resize'){let [u,v]=local(o,x,y);o.w=Math.max(1,snap(Math.abs(2*u)));o.d=Math.max(1,snap(Math.abs(2*v)))}
  else{o.x=snap(d.old.x+x-d.x);o.y=snap(d.old.y+y-d.y)}
  sync()}
@@ -365,6 +384,7 @@ window.onkeydown=e=>{
  if(panel.open===true||['INPUT','SELECT'].includes(e.target.tagName)||drag)return
  let k=e.key.toLowerCase(),o=cur()
  if(e.metaKey||e.ctrlKey){if(k==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}else if(k==='d'&&o){e.preventDefault();add(o)}return}
+ if(/^Digit[1-4]$/.test(e.code)){e.preventDefault();quick(+e.code.slice(5)-1,e.shiftKey);return}
  if(elevation&&k.startsWith('arrow')&&selectedWall()){
  e.preventDefault();let f=selectedWall(),n=e.shiftKey?10:1
  change(()=>mount(f,f.side,leftGap(f)+n*((k==='arrowright')-(k==='arrowleft')),f.z+n*((k==='arrowup')-(k==='arrowdown'))));return}
@@ -383,9 +403,45 @@ $('load').onclick=()=>$('file').click();$('file').onchange=async e=>{try{let a=J
 $('png').onclick=()=>{let c=document.createElement('canvas'),v=$(view3?'space':'plan');c.width=v.width;c.height=v.height;let g=c.getContext('2d');g.fillStyle='#f3f6fa';g.fillRect(0,0,c.width,c.height);g.drawImage(v,0,0);c.toBlob(blob=>download(blob,'png'))}
 $('py').onclick=()=>download('import json\nitems=json.loads('+JSON.stringify(JSON.stringify(state()))+')\n'+"# Run from the Scripting workspace in POSCAT Layout.blend\nimport bpy as b, math\nfrom mathutils import Matrix\nmounts=items['mounts']\nitems=items['items']\nsrc=b.context.scene\nassert 'Floor' in src.objects and 'Chair 01' in src.objects, 'Open the original POSCAT Layout.blend first'\ntemplates={o.name:o for o in src.objects if not o.hide_select}\ntemplates['Chair']=templates['Chair 01']\nassert all(o['key']=='Cube' or o['key'] in templates for o in items)\ndst=b.data.scenes.new('POSCAT / Edited');dst.world=src.world;dst.unit_settings.system='METRIC';dst.unit_settings.length_unit='CENTIMETERS'\nfor c in src.collection.children:\n if c.hide_select:dst.collection.children.link(c)\ndst.camera=src.camera\nwall=b.data.collections.new('Movable wall items');dst.collection.children.link(wall)\nfor p in mounts:\n original=templates.get(p['key']) or templates['Poster 2']\n ob=original.copy();ob.data=original.data.copy();wall.objects.link(ob)\n ob.name=p['key']\n ob.data.transform(Matrix.Diagonal(p.get('scale',[1,1,1])+[1]))\n ob.data.update()\n if p.get('tint'):\n  c=p['tint'];mat=b.data.materials.new('Poster');mat.diffuse_color=tuple((int(c[i:i+2],16)/255)**2.2 for i in (1,3,5))+(1,)\n  ob.data.materials.clear();ob.data.materials.append(mat)\n ob.location=[p[k]/100 for k in 'xyz'];ob.rotation_euler.z=p['angle']\n ob.lock_location=(p['side'] in ['East','West'],p['side'] in ['Entry','POSCAT'],False)\n ob['Mount wall']=p['side']\nfor item in items:\n k=item['key']\n if k=='Cube':\n  m=b.data.meshes.new('Block');m.from_pydata([(x,y,z) for z in (0,1) for x,y in [(-.5,-.5),(.5,-.5),(.5,.5),(-.5,.5)]],[],[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)])\n  ob=b.data.objects.new('Block',m);dims=[1,1,1]\n else:\n  original=templates[k];ob=original.copy();dims=list(original.dimensions);ob.data=original.data.copy()\n dst.collection.objects.link(ob);ob.name=item['name']\n ob.data.transform(Matrix.Diagonal([item[p]/100/dims[i] for i,p in enumerate('wdh')]+[1]))\n ob.data.update()\n ob.lock_location=(False,False,False);ob.lock_scale=(False,False,False)\n ob.location=[item[p]/100 for p in 'xyz'];ob.rotation_euler.z=math.radians(item['a'])\n if 'color' in item:\n  c=item['color'];mat=b.data.materials.new('Layout color');mat.diffuse_color=tuple((int(c[i:i+2],16)/255)**2.2 for i in (1,3,5))+(1,)\n  ob.data.materials.clear();ob.data.materials.append(mat)\n  for p in ob.data.polygons:p.material_index=0\nb.context.window.scene=dst\nfor ob in dst.objects:\n ob.update_tag()\ndst.frame_set(dst.frame_current)\nb.context.view_layer.update()\nfor ob in dst.objects:\n if not ob.parent:ob.matrix_world=ob.matrix_basis.copy()\n",'py')
 const slotKey='poscat-slots-v1',panel=$('slotPanel')
+function quickRows(rows){
+ let result=[null,null,null,null]
+ for(let r of rows)if(Number.isInteger(r.quick)&&r.quick>=0&&r.quick<4)result[r.quick]=r
+ for(let r of rows.slice().reverse())if(r.quick===undefined&&result.includes(null))result[result.indexOf(null)]=r
+ return result
+}
+let activeQuick=null
+function paintQuick(){
+ let rows
+ try{rows=quickRows(readSlots())}catch{return}
+ rows.forEach((r,i)=>{
+ let b=$('quick'+i);b.textContent=(i+1)+(r?'':' +');b.title=r?'Load '+r.name+' · Shift-click to overwrite':'Save current layout in slot '+(i+1)
+ b.className=r?(activeQuick===r.name?'active':'filled'):'empty'
+ b.setAttribute?.('aria-label',b.title)
+ })
+ $('quickHint').textContent=activeQuick?'Viewing '+activeQuick:'1–4 switch · Shift + number saves'
+}
+function quick(i,write){
+ try{
+ let rows=readSlots(),slots=quickRows(rows),r=slots[i]
+ if(!r||write){
+ if(r&&!confirm('Replace “'+r.name+'” with the current layout?'))return
+ slots.forEach((q,j)=>{if(q)q.quick=j})
+ if(!r){let name='Quick '+(i+1);while(rows.some(q=>q.name===name))name+=' +';r={name,quick:i};rows.unshift(r)}
+ Object.assign(r,{data:state(),time:Date.now()})
+ if(!saveSlots(rows))return msg('Could not save. Export JSON instead.')
+ msg('Saved '+r.name)
+ }else{
+ change(()=>{restore(clone(r.data));if(!cur())sel=null})
+ }
+ activeQuick=r.name;paintQuick()
+ }catch{msg('Quick slots unavailable. Use JSON export.')}
+}
+for(let i=0;i<4;i++)$('quick'+i).onclick=e=>{quick(i,e.shiftKey);e.currentTarget.blur()}
+paintQuick()
+
 function readSlots(){return JSON.parse(localStorage.getItem(slotKey)||'[]')}
 function saveSlots(rows){
- try{localStorage.setItem(slotKey,JSON.stringify(rows));renderSlots();return true}
+ try{localStorage.setItem(slotKey,JSON.stringify(rows));paintQuick();renderSlots();return true}
  catch{$('slotNote').textContent='Storage unavailable or full. Export JSON to keep a copy.';return false}
 }
 function newSlot(){
@@ -402,14 +458,17 @@ function renderSlots(){
  if(!rows.length){let empty=document.createElement('p');empty.className='sub';empty.textContent='No saved layouts yet.';box.append(empty)}
  for(let row of rows){
  let line=document.createElement('div');line.className='slotRow'
- let heading=document.createElement('strong');heading.textContent=row.name
+ let heading=document.createElement('strong');let number=quickRows(rows).indexOf(row);heading.textContent=(number>=0?(number+1)+' · ':'')+row.name
  let meta=document.createElement('div');meta.className='sub';meta.textContent=new Date(row.time).toLocaleString()+' · '+row.data.items.length+' objects · '+row.data.mounts.filter(isPoster).length+' posters'
  let buttons=document.createElement('div');buttons.className='row';buttons.style.marginTop='10px'
  function action(label,fn){let b=document.createElement('button');b.textContent=label;b.onclick=fn;buttons.append(b)}
- action('Load',()=>{try{change(()=>{restore(clone(row.data));sel=list[0]?.id;chosen='Whiteboard'});toggle(false);panel.close();msg('Loaded '+row.name+' · Undo to go back')}catch{$('slotNote').textContent='Could not load this layout.'}})
- action('Overwrite',()=>{if(confirm('Overwrite “'+row.name+'” with the current layout?'))saveSlots(rows.map(r=>r===row?{name:r.name,time:Date.now(),data:state()}:r))})
+ action('Load',()=>{try{change(()=>{restore(clone(row.data));sel=list[0]?.id;chosen='Whiteboard'});activeQuick=row.name;paintQuick();panel.close();msg('Loaded '+row.name+' · Undo to go back')}catch{$('slotNote').textContent='Could not load this layout.'}})
+ action('Overwrite',()=>{if(confirm('Overwrite “'+row.name+'” with the current layout?'))saveSlots(rows.map(r=>r===row?{...r,time:Date.now(),data:state()}:r))})
  action('Delete',()=>{if(confirm('Delete saved slot “'+row.name+'”?'))saveSlots(rows.filter(r=>r!==row))})
- line.append(heading,meta,buttons);box.append(line)
+ let assign=document.createElement('select');assign.setAttribute('aria-label','Quick slot for '+row.name);assign.className='wide';assign.style.marginTop='8px'
+ assign.innerHTML='<option value="-1">No quick slot</option>'+[1,2,3,4].map(i=>'<option value="'+(i-1)+'">Quick slot '+i+'</option>').join('');assign.value=number
+ assign.onchange=()=>{let slots=quickRows(rows);rows.forEach(r=>r.quick=slots.indexOf(r));let j=+assign.value;if(j>=0&&slots[j])slots[j].quick=number;row.quick=j;saveSlots(rows)}
+ line.append(heading,meta,assign,buttons);box.append(line)
  }
 }
 $('slots').onclick=()=>{renderSlots();panel.showModal()}
