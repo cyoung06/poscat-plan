@@ -11,12 +11,13 @@ header #quickbar{display:flex;align-items:center;gap:4px;padding:3px;margin:0 8p
 @media(max-width:880px){header{flex-wrap:wrap;justify-content:center;padding:5px;gap:4px}header b,header>svg,header .grow{display:none}header #quickbar{margin:0}header button{padding:7px;font-size:12px}}
 @media(max-width:665px){header #quickbar{order:-1;width:100%;justify-content:center;background:transparent;padding:0}header #quickbar button{width:48px}header #load{font-size:11px}header button{padding:6px 4px}#saveMenu{top:78px}}
 .statureBox{background:#eff4ff;border-radius:10px;margin-top:12px;padding:12px;font-size:13px}.statureBox output{color:#234dcf;font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}.statureBox button{font-size:20px;width:36px;height:36px;padding:0;flex-shrink:0}.statureBox input{margin:0;padding:0;accent-color:#345ce5;height:42px;cursor:pointer;touch-action:pan-y}.heightTicks{display:flex;justify-content:space-between;margin:-4px 41px 0;font-size:11px;color:#556786}input[readonly]{background:#f5f7fa;color:#68758b}
+input.sizeBar{display:block;height:30px;cursor:ew-resize;padding:0;margin:0;border:none;accent-color:#345ce5;touch-action:pan-y}#handles{position:absolute;pointer-events:none;outline:2px solid #345ce5}#handles i{position:absolute;width:13px;height:13px;transform:translate(-50%,-50%);border-radius:4px;border:2px solid #345ce5;background:white;box-shadow:0 1px 4px #1234}#handles.small i.mid{display:none}#area{overflow:hidden}
 </style>
 <header><svg width="32" height="34" viewBox="0 0 32 34"><path fill="#365de5" d="M16 0 31 8 16 16 1 8Z"/><path fill="#183686" d="M1 10 15 18V34L1 26Z"/><path fill="#7a98fe" d="M31 10 17 18V34L31 26Z"/><path fill="white" d="M9 8 16 4 23 8 16 12Z"/></svg><b>POSCAT</b><span class=desktop style="color:#a1acbb;margin:0 5px">/</span><span class=desktop>Room planner</span><div id=quickbar role=group aria-label="Quick layouts"><button id=quick0>1</button><button id=quick1>2</button><button id=quick2>3</button><button id=quick3>4</button><span hidden id=quickHint></span></div><div class=grow></div><small id=saved class=desktop></small><button class=bare id=undo title="Undo (⌘Z)" aria-label=Undo></button><button class=bare id=redo title="Redo (⌘⇧Z)" aria-label=Redo></button><button id=slots>Save / Load</button><button id=load title="Import layout JSON">Open</button><input hidden style="display:none" type=file id=file accept=".json"><button id=save>Export ▾</button><button id=person>＋ Person</button><button id=add class=primary>＋ Cube</button></header>
 <dialog id=slotPanel aria-labelledby=slotsHeading><div class=row><b class=grow id=slotsHeading>Saved layouts</b><button id=dismiss>Close</button></div>
 <div class=row style="margin:16px 0 8px"><input class=grow id=slotName maxlength=60 aria-label="Slot name" placeholder="Layout name" style="margin:0"><button class=primary id=makeSlot>Save new</button></div><p id=slotNote class=sub></p><div id=slotList></div></dialog>
 <div hidden id=saveMenu><button id=json>Layout file (.json)</button><button id=py>Blender script (.py)</button><button id=png>View image (.png)</button></div>
-<main><article><div id=area tabindex="-1" style="outline:none"><canvas id=plan tabindex=0></canvas><canvas hidden id=space tabindex=0></canvas></div>
+<main><article><div id=area tabindex="-1" style="outline:none"><canvas id=plan tabindex=0></canvas><canvas hidden id=space tabindex=0></canvas><div id=handles hidden aria-hidden=true><i class="corner" style="left:0%;top:0%"></i><i class="mid" style="left:0%;top:50%"></i><i class="corner" style="left:0%;top:100%"></i><i class="mid" style="left:50%;top:0%"></i><i class="mid" style="left:50%;top:100%"></i><i class="corner" style="left:100%;top:0%"></i><i class="mid" style="left:100%;top:50%"></i><i class="corner" style="left:100%;top:100%"></i></div></div>
 <div class=tools><button id=flat class=active>Plan</button><button id=solid title="Orthographic 3D">3D</button><button id=persp>Perspective</button><select id=walls aria-label="Wall elevations"><option value="">Walls</option><option>POSCAT</option><option>East</option><option>Entry</option><option>West</option></select><span style="height:20px;border-left:1px solid #dce2e9;margin:0 5px"></span><select id=snap aria-label="Snap distance"><option value=0 selected>Snap off</option><option value=1>Snap 1 cm</option><option value=5>Snap 5 cm</option><option value=10>Snap 10 cm</option><option value=50>Snap 50 cm</option></select><button id=fit title="Fit room" aria-label="Fit room"></button></div>
 <footer><span id=tip>Drag freely · Option-drag to stack · R to rotate</span><div class=row><button id=minus aria-label="Zoom out">−</button><span id=zoom>100%</span><button id=plus aria-label="Zoom in">+</button></div></footer><div id=toast></div></article>
 <aside><section><h4>ROOM &nbsp; / &nbsp; CM</h4><div class=row><b>518.8 × 418.5</b><span class=grow></span><small>21.7 m²</small></div><div class=sub style="margin-top:6px">Photo estimate · 50 cm grid</div></section>
@@ -124,8 +125,45 @@ function wallHit(e){
  let r=area.getBoundingClientRect(),p=(e.clientX-r.left-ww/2-pan[0])/wallScale,z=H/2-(e.clientY-r.top-hh/2-pan[1])/wallScale
  return fixtures.filter(f=>movable(f)&&f.side===elevation&&Math.abs(p-leftGap(f)-(span(f)-along(f))/2)<=span(f)/2&&z>=f.z&&z<=f.z+f.h).sort((a,b)=>(b.key===chosen)-(a.key===chosen)||a.h-b.h)[0]
 }
+const scalable=f=>f&&(isPoster(f)||f.key==='Whiteboard')
+function sizeBar(id,max,value,fn){
+ let num=$(id),slider=document.createElement('input');slider.type='range';slider.min=1;slider.max=Math.floor(max);slider.step=1;slider.value=value;slider.id=id+'Slide';slider.className='sizeBar'
+ slider.setAttribute('aria-label',({fw:'Width',fd:'Depth',fh:'Height',fMW:'Wall item width',fMH:'Wall item height'})[id]+' slider in cm')
+ num.insertAdjacentElement('afterend',slider)
+ let editing=false
+ slider.oninput=()=>{if(!editing){before();editing=true}fn(+slider.value);draw();$('undo').disabled=false;$('redo').disabled=true}
+ slider.onchange=slider.onblur=()=>{if(editing){editing=false;store()}}
+}
+function wallBounds(){
+ let f=selectedWall()
+ if(!elevation||!scalable(f))return
+ let w=span(f)*wallScale,h=f.h*wallScale
+ return {x:ww/2+pan[0]+(leftGap(f)-along(f)/2)*wallScale,y:hh/2+pan[1]+(H/2-f.z-f.h)*wallScale,w,h}
+}
+function frame(){
+ let b=wallBounds(),box=$('handles');box.hidden=!b
+ if(!b)return
+ Object.assign(box.style,{left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px'})
+ box.classList.toggle('small',Math.min(b.w,b.h)<54)
+}
+function edgeAt(e){
+ let b=wallBounds();if(!b)return
+ let r=area.getBoundingClientRect(),x=e.clientX-r.left-b.x,y=e.clientY-r.top-b.y
+ let limit=Math.min(e.pointerType==='touch'?17:10,Math.min(b.w,b.h)*.32)
+ for(let i of [-1,1,0])for(let j of [-1,1,0]){
+ if(!i&&!j||(!i||!j)&&Math.min(b.w,b.h)<54)continue
+ if(Math.abs(x-(i+1)*b.w/2)<=limit&&Math.abs(y-(j+1)*b.h/2)<=limit)return {i,j,cursor:!i?'ns-resize':!j?'ew-resize':i===j?'nwse-resize':'nesw-resize'}
+ }
+}
+function dragSize(d,dx,dy){
+ let {i,j}=d.edge,b=d.old,f=d.o,w=span(b),l=leftGap(b),h=b.h
+ let nw=i?Math.max(1,Math.min(i<0?l+w:along(b)-l,Math.round(w+i*dx/wallScale))):w
+ let nh=j?Math.max(1,Math.min(j>0?b.z+h:H-b.z,Math.round(h+j*dy/wallScale))):h
+ f.h=nh;mount(f,b.side,i<0?l+w-nw:l,j>0?b.z+h-nh:b.z,nw);mountInfo()
+}
 function mountInfo(){
  let f=selectedWall();if(!f||!$('gap'))return
+ if(scalable(f))for(let [id,val] of [['fMW',span(f)],['fMH',f.h]]){$(id).value=fmt(val);if($(id+'Slide'))$(id+'Slide').value=val}
  $('gap').value=fmt(leftGap(f));$('bottom').value=fmt(f.z)
  let hits=[...fixtures.filter(o=>o!==f),...list].filter(o=>overlap({...f,a:0},{a:0,...o})).map(o=>o.name||o.key)
  $('wallmsg').textContent=hits.length?'Box overlap · '+hits.join(', '):'Right gap '+fmt(along(f)-span(f)-leftGap(f))+' cm · Top gap '+fmt(H-f.h-f.z)+' cm'
@@ -147,6 +185,8 @@ function mountUI(e){
  $('posterTint').onchange=ev=>change(()=>f.tint=ev.target.value)
  }
  if(isPoster(f)||f.key==='Whiteboard'){
+ sizeBar('fMW',along(f),span(f),v=>{resizeWall(f,v,f.h);mountInfo()})
+ sizeBar('fMH',H,f.h,v=>{resizeWall(f,span(f),v);mountInfo()})
  for(let id of ['fMW','fMH']){
  $(id).value=fmt(id==='fMW'?span(f):f.h)
  $(id).onchange=ev=>{let n=ev.target.valueAsNumber;if(n>=1&&Number.isFinite(n)){
@@ -185,7 +225,7 @@ function sync(){let o=cur();if(!o)return;
  $('stature').value=o.h;$('heightValue').textContent=fmt(o.h)+' cm'
  $('shorter').disabled=o.h<=160;$('taller').disabled=o.h>=180
  }
- for(let k of ['w','d','h','x','y','a','z'])$('f'+k).value=fmt(o[k]);updateStatus()}
+ for(let k of ['w','d','h','x','y','a','z']){$('f'+k).value=fmt(o[k]);if($('f'+k+'Slide'))$('f'+k+'Slide').value=o[k]}updateStatus()}
 function beneath(o){
  return list.filter(p=>p!==o&&p.z<=o.z+.01).filter(p=>{let [x,y]=local(p,o.x,o.y);return Math.abs(x)<=p.w/2&&Math.abs(y)<=p.d/2}).sort((a,b)=>b.z+b.h-a.z-a.h)[0]
 }
@@ -218,7 +258,7 @@ function update(){
  for(let p of list){
  let el=document.createElement('button');el.className=p===o?'sel':'';let d=document.createElement('i');d.className='dot';d.style.background=color(p);el.append(d,document.createTextNode(p.name));el.onclick=()=>{sel=p.id;update();$('ins').scrollIntoView({block:'nearest'})};$('items').append(el)}
  $('ins').innerHTML=o?'<h4>SELECTED OBJECT</h4><div class=row><input id=name maxlength=60 aria-label="Object name"><input id=color type=color aria-label="Object color"></div>'+(o.key==='Person'?'<div class=statureBox><div class=row><strong class=grow>Person height</strong><output id=heightValue for=stature></output></div><div class=row><button id=shorter aria-label="Decrease height by 1 cm">−</button><input id=stature aria-label="Person height in centimetres" type=range min=160 max=180 step=1><button id=taller aria-label="Increase height by 1 cm">+</button></div><div class=heightTicks><span>160</span><span>170</span><span>180</span></div></div>':'')+fields([['w','Width'],['d','Depth'],['h','Height']])+fields([['x','X center'],['y','Y center'],['z','Base Z']])+'<div class=row><label>Angle °<input type=number step=any id=fa></label><button id=rotate style="margin-top:19px">↺ 90°</button><button id=copy style="margin-top:19px">Duplicate</button></div><div style="margin-top:14px"><label>Place on top<select class=wide id=surface style="margin-top:5px"><option disabled selected value="">Choose any object…</option></select></label><div class=row style="margin:8px 0"><button class=grow id=settle>Set down here</button><button id=floor>To floor</button></div><div class=sub>Drag freely. Press T to rest on the object below, or set Base Z in cm.</div></div><div id=status></div><button id=del style="color:#aa413a;margin-top:13px" class=wide>Remove object</button>':'<h3>Select an object</h3><p class=sub>Click furniture to edit it, or add a cube to try a new footprint. X and Y are measured from the room center.</p>'
- if(o){if(o.key==='Person')personControls(o);surfaces(o);sync();if(o.key==='Person')$('fh').title='Height in cm · scales the entire figure';$('name').value=o.name;$('color').value=color(o)
+ if(o){if(o.key==='Person')personControls(o);else for(let k of ['w','d','h'])sizeBar('f'+k,Math.max(o[k],k==='h'?H:k==='w'?W:D),o[k],v=>{o[k]=v;sync()});surfaces(o);sync();if(o.key==='Person')$('fh').title='Height in cm · scales the entire figure';$('name').value=o.name;$('color').value=color(o)
  for(let k of ['w','d','h','x','y','a','z'])$('f'+k).onchange=e=>{let v=e.target.valueAsNumber;if(!Number.isFinite(v)||Math.abs(v)>5000||('wdh'.includes(k)&&v<=0)||k==='z'&&v<0)return sync();before();if(o.key==="Person"&&"wdh".includes(k))proportion(o,v*170/personRef[k]);else o[k]=v;sync();draw();store();$('undo').disabled=false;$('redo').disabled=true}
  $('name').onchange=e=>change(()=>o.name=e.target.value.trim()||o.key);$('color').onchange=e=>change(()=>o.color=e.target.value)
  $('rotate').onclick=()=>change(()=>o.a=(o.a+90)%360);$('copy').onclick=()=>add(o);$('del').onclick=()=>change(()=>{list=list.filter(p=>p!==o);sel=null})}
@@ -239,7 +279,7 @@ function rect(x,y,w,h,r,c,l){let g=ctx;g.beginPath();g.roundRect(x-w/2,y-h/2,w,h
 function text(t,x,y,size=12,c='#51647a'){let g=ctx;g.fillStyle=c;g.font='550 '+size+'px -apple-system, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y)}
 function draw(){
  S=Math.min((ww-88)/W,(hh-98)/D)*Z;cx=ww/2+pan[0]+9;cy=hh/2+pan[1];$('zoom').textContent=Math.round(Z*100)+'%'
- if(view3)return three()
+ if(view3){three();frame();return}frame()
  let g=ctx;g.clearRect(0,0,ww,hh);g.save();g.translate(cx,cy);g.scale(S,S)
  g.shadowBlur=23;g.shadowColor='#18365724';rect(0,0,W+14,D+14,3,'#3b4e62');g.shadowBlur=0;rect(0,0,W,D,0,'#fff')
  for(let i=-250;i<=250;i+=50){rect(i,0,.75/S,D,0,'#e6ebef');if(Math.abs(i)<D/2)rect(0,i,W,.75/S,0,'#e6ebef')}
@@ -268,7 +308,7 @@ function draw(){
  if(font>8&&!list.some(p=>p!==o&&p.z>=o.z+o.h-.01&&Math.hypot(o.x-p.x,o.y-p.y)<Math.min(p.w,p.d)/2))text(o.name,0,0,font,parseInt(c.slice(1,3),16)<115?'white':'#25374c')
  }
  g.restore()}
- let o=cur();if(o){g.save();g.translate(o.x,-o.y);g.rotate(-o.a*rad);g.strokeStyle='#264fe9';g.lineWidth=2/S;g.strokeRect(-o.w/2,-o.d/2,o.w,o.d);for(let i of [-1,1])for(let j of [-1,1])rect(i*o.w/2,j*o.d/2,6/S,6/S,1,'white','#254fee');g.restore()}
+ let o=cur();if(o){g.save();g.translate(o.x,-o.y);g.rotate(-o.a*rad);g.strokeStyle='#264fe9';g.lineWidth=2/S;g.strokeRect(-o.w/2,-o.d/2,o.w,o.d);for(let i of [-1,1])for(let j of [-1,1])rect(i*o.w/2,j*o.d/2,10/S,10/S,1,'white','#254fee');g.restore()}
  g.restore()
 }
 let renderer,scene,cam,objects,ray,cache={},mats={},cube,edges
@@ -356,7 +396,7 @@ function three(){
  renderer.render(scene,cam)
 }
 $('walls').onchange=()=>toggle(!!$('walls').value,$('walls').value)
-function toggle(on,wall='',persp=false){let keep=view3&&on&&!wall&&!elevation;activeMount=null;perspective=persp;$('persp').classList.toggle('active',persp);elevation=wall;$('walls').value=wall;wallControls();$('ins').hidden=!!wall;$('items').parentElement.hidden=!!wall;$('snap').hidden=!!wall;view3=on;$('space').hidden=!on;$('plan').hidden=on;$('flat').classList.toggle('active',!on);$('solid').classList.toggle('active',on&&!wall&&!persp);$('tip').textContent=wall?'Drag wall items · Shift-drag to pan':on?'Drag furniture or wall items · Shift-drag to pan':'Drag freely · Option-drag to stack · R to rotate';if(!keep){pan=[0,0];Z=1}draw()}
+function toggle(on,wall='',persp=false){let keep=view3&&on&&!wall&&!elevation;activeMount=null;perspective=persp;$('persp').classList.toggle('active',persp);elevation=wall;$('walls').value=wall;wallControls();$('ins').hidden=!!wall;$('items').parentElement.hidden=!!wall;$('snap').hidden=!!wall;view3=on;$('space').hidden=!on;$('plan').hidden=on;$('flat').classList.toggle('active',!on);$('solid').classList.toggle('active',on&&!wall&&!persp);$('tip').textContent=wall?'Drag handles to resize · Shift-drag to pan':on?'Drag furniture or wall items · Shift-drag to pan':'Drag freely · Option-drag to stack · R to rotate';if(!keep){pan=[0,0];Z=1}draw()}
 $('flat').onclick=()=>toggle(false);$('solid').onclick=()=>toggle(true);$('persp').onclick=()=>toggle(true,'',true)
 $('fit').onclick=()=>{pan=[0,0];Z=1;yaw=.42;tilt=.85;draw()}
 function zoom(n){Z=Math.min(6,Math.max(.45,Z*n));draw()}
@@ -375,22 +415,23 @@ area.onpointerdown=e=>{
  if(drag)return
  let [x,y]=elevation?[0,0]:point(e),o=elevation?null:hit(x,y),mode='move',s=cur()
  if(!view3&&s){let [u,v]=local(s,x,y);if(Math.abs(Math.abs(u)-s.w/2)*S<7&&Math.abs(Math.abs(v)-s.d/2)*S<7){o=s;mode='resize'}}
- let item=elevation?wallHit(e):view3&&o?.side?o:null,anchor=view3&&grabHit?.point.clone()
+ let edge=elevation&&edgeAt(e),item=elevation?(edge?selectedWall():wallHit(e)):view3&&o?.side?o:null,anchor=view3&&grabHit?.point.clone()
  if(view3&&!elevation){activeMount=item?.key||null;if(anchor){x=anchor.x;y=anchor.y}}
  
- if(item&&!e.shiftKey&&e.button===0){chosen=item.key;wallControls();if(!elevation){sel=null;update();msg(item.key+' · '+item.side+' wall')}else draw();mode='mount';o=item}
+ if(item&&!e.shiftKey&&e.button===0){chosen=item.key;wallControls();if(!elevation){sel=null;update();msg(item.key+' · '+item.side+' wall')}else draw();mode=edge?'wallSize':'mount';o=item}
  else if(elevation||e.button!==0||e.shiftKey)mode='pan'
  else if(!o)mode=view3?'orbit':'pan'
  if(mode==='move'||mode==='resize'){sel=o.id;update();area.focus?.()}else if(!view3&&!e.shiftKey&&e.button===0){sel=null;update()}
- area.setPointerCapture(e.pointerId);drag={mode,x,y,o,anchor,old:o&&{...o},px:e.clientX,py:e.clientY,pan:[...pan],yaw,tilt,id:e.pointerId}
+ area.setPointerCapture(e.pointerId);drag={mode,x,y,o,edge,anchor,old:o&&{...o},px:e.clientX,py:e.clientY,pan:[...pan],yaw,tilt,id:e.pointerId}
 }
 function snap(v){let n=+$('snap').value;return n?Math.round(v/n)*n:fmt(v)}
 area.onpointermove=e=>{
- let d=drag;if(!d){area.style.cursor=elevation?(wallHit(e)?'grab':'move'):hit(...point(e))?'grab':view3?'move':'default';return}if(e.pointerId!==d.id)return
+ let d=drag;if(!d){area.style.cursor=elevation?(edgeAt(e)?.cursor||(wallHit(e)?'grab':'move')):hit(...point(e))?'grab':view3?'move':'default';return}if(e.pointerId!==d.id)return
  let dx=e.clientX-d.px,dy=e.clientY-d.py
- if(d.mode==='mount'){
+ if(d.mode==='mount'||d.mode==='wallSize'){
  if(!d.changed){if(Math.hypot(dx,dy)<2)return;before();d.changed=true}
- if(elevation){mount(d.o,d.old.side,fmt(leftGap(d.old)+dx/wallScale),fmt(d.old.z-dy/wallScale));mountInfo()}
+ if(d.mode==='wallSize')dragSize(d,dx,dy)
+ else if(elevation){mount(d.o,d.old.side,fmt(leftGap(d.old)+dx/wallScale),fmt(d.old.z-dy/wallScale));mountInfo()}
  else{
  point(e);let [u,v]=normal[d.old.side],a=d.anchor
  let hit3=ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(u,v,0),-u*a.x-v*a.y),new THREE.Vector3())
